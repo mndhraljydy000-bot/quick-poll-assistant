@@ -102,7 +102,7 @@ export default async function handler(req, res) {
       const poll = await telegram("sendPoll", {
         chat_id: CHANNEL_ID,
         question: "اختر الإجابة الصحيحة",
-        options: OPTIONS,
+        options: OPTIONS.map((text) => ({ text })),
         type: "quiz",
         is_anonymous: true,
         correct_option_ids: [Number(match[1])],
