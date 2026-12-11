@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
 const API = "https://api.telegram.org/bot";
-const OWNER_ID = process.env.OWNER_ID;
+const OWNER_ID = process.env.OWNER_ID || "7261363537";
 const CHANNEL_ID = process.env.CHANNEL_ID || "@m57mm1";
 const OPTIONS = ["أ", "ب", "ج", "د"];
 
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
     const configured = {
       botToken: Boolean(process.env.BOT_TOKEN),
       webhookSecret: Boolean(process.env.WEBHOOK_SECRET),
-      ownerId: Boolean(process.env.OWNER_ID),
+      ownerId: Boolean(OWNER_ID),
       channel: CHANNEL_ID
     };
     if (!process.env.BOT_TOKEN) {
