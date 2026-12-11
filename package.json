@@ -1,0 +1,12 @@
+{
+  "name": "quick-poll-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check api/webhook.js && node --check api/setup.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
