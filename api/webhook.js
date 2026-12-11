@@ -32,7 +32,42 @@ function isOwner(id) {
 }
 
 export default async function handler(req, res) {
-  if (req.method === "GET") return sendJson(res, 200, { ok: true, service: "quick-poll-assistant" });
+  if (req.method === "GET") {
+    const configured = {
+      botToken: Boolean(process.env.BOT_TOKEN),
+      webhookSecret: Boolean(process.env.WEBHOOK_SECRET),
+      ownerId: Boolean(process.env.OWNER_ID),
+      channel: CHANNEL_ID
+    };
+    if (!process.env.BOT_TOKEN) {
+      return sendJson(res, 200, { ok: true, service: "quick-poll-assistant", configured, telegram: "BOT_TOKEN missing" });
+    }
+    try {
+      const [bot, webhook] = await Promise.all([
+        telegram("getMe", {}),
+        telegram("getWebhookInfo", {})
+      ]);
+      return sendJson(res, 200, {
+        ok: true,
+        service: "quick-poll-assistant",
+        configured,
+        bot: { username: bot.username, firstName: bot.first_name },
+        webhook: {
+          urlSet: Boolean(webhook.url),
+          url: webhook.url || null,
+          pendingUpdates: webhook.pending_update_count || 0,
+          lastError: webhook.last_error_message || null
+        }
+      });
+    } catch (error) {
+      return sendJson(res, 200, {
+        ok: false,
+        service: "quick-poll-assistant",
+        configured,
+        telegramError: error && error.message ? error.message : "Telegram connection failed"
+      });
+    }
+  }
   if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method not allowed" });
 
   const secret = process.env.WEBHOOK_SECRET;
